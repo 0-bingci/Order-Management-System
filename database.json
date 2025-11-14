@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "$2b$10$xPWfP6g4a5LQjKYJmGjHm.gVXcZFHQ8IFsoJlQLseMfioXseRcEOi",
+      "name": "管理员",
+      "role": "admin",
+      "created_at": "2025-11-14T05:38:49.499Z",
+      "updated_at": "2025-11-14T05:38:49.499Z"
+    }
+  ],
+  "customers": [],
+  "products": [],
+  "orders": [],
+  "orderItems": [],
+  "orderLogs": []
+}

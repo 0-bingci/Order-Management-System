@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简易开单管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        success: '#00B42A',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F',
+                        info: '#86909C',
+                        gray: {
+                            100: '#F2F3F5',
+                            200: '#E5E6EB',
+                            300: '#C9CDD4',
+                            400: '#86909C',
+                            500: '#4E5969',
+                            600: '#1D2129',
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .transition-all-300 {
+                transition: all 0.3s ease;
+            }
+            .shadow-card {
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gray-100 text-gray-600 overflow-hidden h-screen flex flex-col">
+    <!-- 登录页面 -->
+    <div id="login-page" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-primary/5 to-primary/10">
+        <div class="bg-white rounded-lg shadow-lg w-full max-w-md p-8">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary text-white text-2xl mb-4">
+                    <i class="fa fa-file-text-o"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-600">简易开单管理系统</h1>
+                <p class="text-gray-400 mt-2">请登录您的账号</p>
+            </div>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-500 mb-1">账号</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <i class="fa fa-user-o"></i>
+                        </span>
+                        <input type="text" class="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300" placeholder="请输入账号" required>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-500 mb-1">密码</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <i class="fa fa-lock"></i>
+                        </span>
+                        <input type="password" class="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300" placeholder="请输入密码" required>
+                    </div>
+                </div>
+                <button type="button" onclick="showMainPage()" class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-md transition-all-300 flex items-center justify-center">
+                    <i class="fa fa-sign-in mr-2"></i>
+                    登录
+                </button>
+            </form>
+            <div class="mt-6 text-center text-sm">
+                <p class="text-gray-400">如有问题请联系管理员</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用容器 -->
+    <div id="app-container" class="hidden flex h-screen">
+        <!-- 左侧导航菜单 -->
+        <aside class="w-64 bg-white shadow-card z-10 flex flex-col transition-all duration-300" id="sidebar">
+            <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-md bg-primary text-white flex items-center justify-center">
+                        <i class="fa fa-file-text-o"></i>
+                    </div>
+                    <h2 class="ml-3 font-bold text-lg">开单系统</h2>
+                </div>
+                <button id="collapse-sidebar" class="text-gray-400 hover:text-primary">
+                    <i class="fa fa-angle-double-left"></i>
+                </button>
+            </div>
+            <nav class="flex-1 overflow-y-auto py-4">
+                <ul>
+                    <li>
+                        <a href="#" onclick="switchPage('dashboard')" class="flex items-center px-6 py-3 text-primary bg-primary/5 border-r-4 border-primary">
+                            <i class="fa fa-tachometer w-6 text-center"></i>
+                            <span class="ml-3">系统主页</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="switchPage('create-order')" class="flex items-center px-6 py-3 text-gray-500 hover:bg-gray-100 transition-all-300">
+                            <i class="fa fa-plus-circle w-6 text-center"></i>
+                            <span class="ml-3">创建订单</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="switchPage('order-list')" class="flex items-center px-6 py-3 text-gray-500 hover:bg-gray-100 transition-all-300">
+                            <i class="fa fa-list-alt w-6 text-center"></i>
+                            <span class="ml-3">订单查询</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="flex items-center px-6 py-3 text-gray-500 hover:bg-gray-100 transition-all-300">
+                            <i class="fa fa-bar-chart w-6 text-center"></i>
+                            <span class="ml-3">数据统计</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="mt-6 px-6">
+                    <div class="text-xs uppercase text-gray-400 font-medium mb-3">系统</div>
+                    <ul>
+                        <li>
+                            <a href="#" class="flex items-center px-6 py-3 text-gray-500 hover:bg-gray-100 transition-all-300 -ml-6">
+                                <i class="fa fa-user-circle w-6 text-center"></i>
+                                <span class="ml-3">用户管理</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center px-6 py-3 text-gray-500 hover:bg-gray-100 transition-all-300 -ml-6">
+                                <i class="fa fa-cog w-6 text-center"></i>
+                                <span class="ml-3">系统设置</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex items-center">
+                    <img src="https://picsum.photos/id/1005/40/40" alt="用户头像" class="w-10 h-10 rounded-full object-cover">
+                    <div class="ml-3">
+                        <div class="text-sm font-medium">张三</div>
+                        <div class="text-xs text-gray-400">管理员</div>
+                    </div>
+                    <button class="ml-auto text-gray-400 hover:text-danger" onclick="logout()">
+                        <i class="fa fa-sign-out"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- 顶部状态栏 -->
+            <header class="bg-white shadow-sm z-10">
+                <div class="flex items-center justify-between px-6 h-16">
+                    <div class="flex items-center">
+                        <button id="toggle-sidebar" class="mr-4 text-gray-500 hover:text-primary">
+                            <i class="fa fa-bars"></i>
+                        </button>
+                        <div class="relative">
+                            <input type="text" placeholder="全局搜索..." class="pl-10 pr-4 py-2 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                            <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="relative text-gray-500 hover:text-primary">
+                            <i class="fa fa-bell-o text-xl"></i>
+                            <span class="absolute -top-1 -right-1 w-4 h-4 bg-danger rounded-full text-white text-xs flex items-center justify-center">3</span>
+                        </button>
+                        <button class="text-gray-500 hover:text-primary">
+                            <i class="fa fa-question-circle-o text-xl"></i>
+                        </button>
+                        <div class="h-6 w-px bg-gray-200"></div>
+                        <div class="text-sm">
+                            <div id="current-date">2024年10月3日</div>
+                            <div id="current-time">15:30:20</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 页面内容区域 -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <!-- 仪表盘页面 -->
+                <div id="dashboard-page" class="space-y-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-600">系统主页</h1>
+                            <p class="text-gray-400 mt-1">欢迎使用简易开单管理系统</p>
+                        </div>
+                        <button onclick="switchPage('create-order')" class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-6 rounded-md transition-all-300 flex items-center">
+                            <i class="fa fa-plus mr-2"></i>
+                            新建订单
+                        </button>
+                    </div>
+
+                    <!-- 数据概览卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white rounded-lg shadow-card p-6 transition-all-300 hover:shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">今日订单</p>
+                                    <h3 class="text-2xl font-bold mt-1">12</h3>
+                                    <p class="text-success text-xs mt-2 flex items-center">
+                                        <i class="fa fa-arrow-up mr-1"></i>
+                                        较昨日增长 16.7%
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <i class="fa fa-file-text-o text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-card p-6 transition-all-300 hover:shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">今日营收</p>
+                                    <h3 class="text-2xl font-bold mt-1">¥ 8,560</h3>
+                                    <p class="text-success text-xs mt-2 flex items-center">
+                                        <i class="fa fa-arrow-up mr-1"></i>
+                                        较昨日增长 8.3%
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success">
+                                    <i class="fa fa-yuan text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-card p-6 transition-all-300 hover:shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">本月订单</p>
+                                    <h3 class="text-2xl font-bold mt-1">243</h3>
+                                    <p class="text-warning text-xs mt-2 flex items-center">
+                                        <i class="fa fa-arrow-down mr-1"></i>
+                                        较上月下降 2.4%
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-warning/10 flex items-center justify-center text-warning">
+                                    <i class="fa fa-calendar-check-o text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-card p-6 transition-all-300 hover:shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400 text-sm">待处理订单</p>
+                                    <h3 class="text-2xl font-bold mt-1">5</h3>
+                                    <p class="text-danger text-xs mt-2 flex items-center">
+                                        <i class="fa fa-arrow-up mr-1"></i>
+                                        较昨日增长 25%
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-danger/10 flex items-center justify-center text-danger">
+                                    <i class="fa fa-clock-o text-xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 图表和最近订单 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-lg shadow-card p-6 lg:col-span-2">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="font-semibold">营收趋势</h3>
+                                <div class="flex space-x-2">
+                                    <button class="px-3 py-1 text-sm bg-primary/10 text-primary rounded-md">今日</button>
+                                    <button class="px-3 py-1 text-sm hover:bg-gray-100 rounded-md">本周</button>
+                                    <button class="px-3 py-1 text-sm hover:bg-gray-100 rounded-md">本月</button>
+                                </div>
+                            </div>
+                            <div class="h-64 bg-gray-100 rounded-md flex items-center justify-center">
+                                <div class="text-center text-gray-400">
+                                    <i class="fa fa-bar-chart text-4xl mb-2"></i>
+                                    <p>营收趋势图表</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h3 class="font-semibold">最近订单</h3>
+                                <a href="#" onclick="switchPage('order-list')" class="text-primary text-sm">查看全部</a>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="p-3 border border-gray-100 rounded-md hover:border-primary/30 transition-all-300 cursor-pointer" onclick="viewOrder('2024-10-03-000012')">
+                                    <div class="flex items-center justify-between">
+                                        <div class="font-medium text-sm">2024-10-03-000012</div>
+                                        <div class="text-success text-sm">已完成</div>
+                                    </div>
+                                    <div class="mt-1 flex justify-between text-xs text-gray-400">
+                                        <span>李小明</span>
+                                        <span>¥ 1,280</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 border border-gray-100 rounded-md hover:border-primary/30 transition-all-300 cursor-pointer" onclick="viewOrder('2024-10-03-000011')">
+                                    <div class="flex items-center justify-between">
+                                        <div class="font-medium text-sm">2024-10-03-000011</div>
+                                        <div class="text-warning text-sm">待配送</div>
+                                    </div>
+                                    <div class="mt-1 flex justify-between text-xs text-gray-400">
+                                        <span>张小红</span>
+                                        <span>¥ 960</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 border border-gray-100 rounded-md hover:border-primary/30 transition-all-300 cursor-pointer" onclick="viewOrder('2024-10-03-000010')">
+                                    <div class="flex items-center justify-between">
+                                        <div class="font-medium text-sm">2024-10-03-000010</div>
+                                        <div class="text-primary text-sm">已付款</div>
+                                    </div>
+                                    <div class="mt-1 flex justify-between text-xs text-gray-400">
+                                        <span>王大力</span>
+                                        <span>¥ 2,450</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 border border-gray-100 rounded-md hover:border-primary/30 transition-all-300 cursor-pointer" onclick="viewOrder('2024-10-03-000009')">
+                                    <div class="flex items-center justify-between">
+                                        <div class="font-medium text-sm">2024-10-03-000009</div>
+                                        <div class="text-info text-sm">待付款</div>
+                                    </div>
+                                    <div class="mt-1 flex justify-between text-xs text-gray-400">
+                                        <span>赵丽</span>
+                                        <span>¥ 780</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 常用功能快捷入口 -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button onclick="switchPage('create-order')" class="bg-white rounded-lg shadow-card p-4 text-center transition-all-300 hover:shadow-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto mb-3">
+                                <i class="fa fa-plus text-xl"></i>
+                            </div>
+                            <p class="text-sm">快速开单</p>
+                        </button>
+                        <button class="bg-white rounded-lg shadow-card p-4 text-center transition-all-300 hover:shadow-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 rounded-full bg-success/10 text-success flex items-center justify-center mx-auto mb-3">
+                                <i class="fa fa-users text-xl"></i>
+                            </div>
+                            <p class="text-sm">客户管理</p>
+                        </button>
+                        <button class="bg-white rounded-lg shadow-card p-4 text-center transition-all-300 hover:shadow-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 rounded-full bg-warning/10 text-warning flex items-center justify-center mx-auto mb-3">
+                                <i class="fa fa-cubes text-xl"></i>
+                            </div>
+                            <p class="text-sm">产品管理</p>
+                        </button>
+                        <button class="bg-white rounded-lg shadow-card p-4 text-center transition-all-300 hover:shadow-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 rounded-full bg-info/10 text-info flex items-center justify-center mx-auto mb-3">
+                                <i class="fa fa-file-excel-o text-xl"></i>
+                            </div>
+                            <p class="text-sm">导出报表</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 创建订单页面 -->
+                <div id="create-order-page" class="space-y-6 hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-600">创建订单</h1>
+                            <p class="text-gray-400 mt-1">快速创建新订单并计算金额</p>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button class="border border-gray-200 hover:border-primary text-gray-500 hover:text-primary font-medium py-2 px-4 rounded-md transition-all-300 flex items-center">
+                                <i class="fa fa-save mr-2"></i>
+                                保存草稿
+                            </button>
+                            <button class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-md transition-all-300 flex items-center">
+                                <i class="fa fa-print mr-2"></i>
+                                打印订单
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 订单信息卡片 -->
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 pb-4 border-b border-gray-100">
+                            <div>
+                                <div class="text-sm text-gray-400">订单编号</div>
+                                <div class="font-medium text-lg">2024-10-03-000013</div>
+                            </div>
+                            <div class="mt-4 md:mt-0 flex flex-wrap gap-4">
+                                <div>
+                                    <div class="text-sm text-gray-400">开单日期</div>
+                                    <div class="font-medium">2024-10-03</div>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">送货日期</div>
+                                    <input type="date" class="border border-gray-200 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">送货时段</div>
+                                    <select class="border border-gray-200 rounded-md px-3 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+                                        <option>上午(08:00-12:00)</option>
+                                        <option>下午(13:00-18:00)</option>
+                                        <option>晚上(18:00-21:00)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 客户信息 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <h3 class="font-medium mb-4">客户信息</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-1">客户姓名 *</label>
+                                        <input type="text" placeholder="请输入客户姓名" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-1">联系电话 *</label>
+                                        <input type="tel" placeholder="请输入联系电话" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm text-gray-400 mb-1">详细地址</label>
+                                        <input type="text" placeholder="请输入详细地址" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="font-medium mb-4">订单信息</h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-1">付款方式</label>
+                                        <select class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                                            <option>现金</option>
+                                            <option>汇款</option>
+                                            <option>信用卡</option>
+                                            <option>虾皮</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-1">经手人</label>
+                                        <select class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                                            <option>张三</option>
+                                            <option>李四</option>
+                                            <option>王五</option>
+                                        </select>
+                                    </div>
+                                    <div class="md:col-span-2">
+                                        <label class="block text-sm text-gray-400 mb-1">订单备注</label>
+                                        <textarea placeholder="请输入订单备注信息" rows="2" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 商品明细 -->
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-medium">商品明细</h3>
+                                <button class="flex items-center text-primary text-sm hover:text-primary/80">
+                                    <i class="fa fa-history mr-1"></i>
+                                    最近使用商品
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full min-w-[800px]">
+                                    <thead>
+                                        <tr class="bg-gray-50">
+                                            <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">商品编号</th>
+                                            <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">商品名称</th>
+                                            <th class="px-4 py-3 text-center text-sm font-medium text-gray-500">数量</th>
+                                            <th class="px-4 py-3 text-right text-sm font-medium text-gray-500">单价</th>
+                                            <th class="px-4 py-3 text-right text-sm font-medium text-gray-500">金额</th>
+                                            <th class="px-4 py-3 text-center text-sm font-medium text-gray-500">备注</th>
+                                            <th class="px-4 py-3 text-center text-sm font-medium text-gray-500">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-b border-gray-100">
+                                            <td class="px-4 py-3">
+                                                <input type="text" placeholder="商品编号" class="w-full border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <input type="text" placeholder="商品名称" class="w-full border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <input type="number" value="1" min="1" class="w-20 border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-center">
+                                            </td>
+                                            <td class="px-4 py-3 text-right">
+                                                <input type="number" placeholder="0.00" class="w-24 border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-right">
+                                            </td>
+                                            <td class="px-4 py-3 text-right font-medium">¥ 0.00</td>
+                                            <td class="px-4 py-3">
+                                                <input type="text" placeholder="备注" class="w-full border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <button class="text-danger hover:text-danger/80">
+                                                    <i class="fa fa-trash-o"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-b border-gray-100">
+                                            <td class="px-4 py-3">
+                                                <input type="text" placeholder="商品编号" class="w-full border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <input type="text" placeholder="商品名称" class="w-full border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <input type="number" value="1" min="1" class="w-20 border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-center">
+                                            </td>
+                                            <td class="px-4 py-3 text-right">
+                                                <input type="number" placeholder="0.00" class="w-24 border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-right">
+                                            </td>
+                                            <td class="px-4 py-3 text-right font-medium">¥ 0.00</td>
+                                            <td class="px-4 py-3">
+                                                <input type="text" placeholder="备注" class="w-full border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary">
+                                            </td>
+                                            <td class="px-4 py-3 text-center">
+                                                <button class="text-danger hover:text-danger/80">
+                                                    <i class="fa fa-trash-o"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="mt-3 flex items-center text-primary text-sm hover:text-primary/80">
+                                <i class="fa fa-plus-circle mr-1"></i>
+                                添加商品
+                            </button>
+                        </div>
+
+                        <!-- 费用明细 -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">运杂费</label>
+                                <input type="number" value="0" placeholder="0.00" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">楼层费</label>
+                                <input type="number" value="0" placeholder="0.00" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">折扣(%)</label>
+                                <input type="number" value="0" placeholder="0" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">加价</label>
+                                <input type="number" value="0" placeholder="0.00" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                            </div>
+                        </div>
+
+                        <!-- 金额汇总 -->
+                        <div class="border-t border-gray-100 pt-4">
+                            <div class="flex flex-col md:flex-row md:justify-end space-y-3 md:space-y-0 md:space-x-12">
+                                <div class="flex items-center">
+                                    <span class="text-gray-400 mr-4">商品总额:</span>
+                                    <span class="font-medium">¥ 0.00</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-gray-400 mr-4">其他费用:</span>
+                                    <span class="font-medium">¥ 0.00</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-gray-400 mr-4">优惠金额:</span>
+                                    <span class="font-medium text-danger">-¥ 0.00</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-gray-400 mr-4">订单总计:</span>
+                                    <span class="font-bold text-lg text-primary">¥ 0.00</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col md:flex-row md:justify-end space-y-3 md:space-y-0 md:space-x-12 mt-4">
+                                <div class="flex items-center">
+                                    <span class="text-gray-400 mr-4">订金:</span>
+                                    <input type="number" value="0" placeholder="0.00" class="w-32 border border-gray-200 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary text-right">
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="text-gray-400 mr-4">尾款:</span>
+                                    <span class="font-medium text-primary">¥ 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="flex justify-end space-x-3">
+                        <button class="border border-gray-200 hover:border-primary text-gray-500 hover:text-primary font-medium py-2 px-6 rounded-md transition-all-300">
+                            保存草稿
+                        </button>
+                        <button class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-6 rounded-md transition-all-300">
+                            创建并打印订单
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 订单查询页面 -->
+                <div id="order-list-page" class="space-y-6 hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-600">订单查询</h1>
+                            <p class="text-gray-400 mt-1">查询和管理历史订单</p>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button class="border border-gray-200 hover:border-primary text-gray-500 hover:text-primary font-medium py-2 px-4 rounded-md transition-all-300 flex items-center">
+                                <i class="fa fa-download mr-2"></i>
+                                导出数据
+                            </button>
+                            <button onclick="switchPage('create-order')" class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-md transition-all-300 flex items-center">
+                                <i class="fa fa-plus mr-2"></i>
+                                新建订单
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 搜索筛选栏 -->
+                    <div class="bg-white rounded-lg shadow-card p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">日期范围</label>
+                                <div class="flex space-x-2">
+                                    <input type="date" class="flex-1 border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                                    <input type="date" class="flex-1 border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">客户姓名/电话</label>
+                                <input type="text" placeholder="请输入客户姓名或电话" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">商品关键词</label>
+                                <input type="text" placeholder="请输入商品名称或编号" class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-1">订单状态</label>
+                                <select class="w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all-300">
+                                    <option value="">全部状态</option>
+                                    <option value="pending">待付款</option>
+                                    <option value="paid">已付款</option>
+                                    <option value="delivering">配送中</option>
+                                    <option value="completed">已完成</option>
+                                    <option value="cancelled">已取消</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex justify-end mt-4 space-x-3">
+                            <button class="border border-gray-200 text-gray-500 font-medium py-2 px-4 rounded-md transition-all-300">
+                                重置
+                            </button>
+                            <button class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-md transition-all-300">
+                                搜索
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 订单列表 -->
+                    <div class="bg-white rounded-lg shadow-card overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[1000px]">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" class="mr-2 rounded border-gray-300 text-primary focus:ring-primary">
+                                                订单编号
+                                            </div>
+                                        </th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">客户信息</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">开单日期</th>
+                                        <th class="px-4 py-3 text-right text-sm font-medium text-gray-500">订单金额</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">付款方式</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">订单状态</th>
+                                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">经手人</th>
+                                        <th class="px-4 py-3 text-center text-sm font-medium text-gray-500">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition-all-300 cursor-pointer" onclick="viewOrder('2024-10-03-000012')">
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" class="mr-2 rounded border-gray-300 text-primary focus:ring-primary">
+                                                <span class="font-medium">2024-10-03-000012</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <div class="font-medium">李小明</div>
+                                            <div class="text-sm text-gray-400">138****1234</div>
+                                        </td>
+                                        <td class="px-4 py-4">2024-10-03</td>
+                                        <td class="px-4 py-4 text-right font-medium">¥ 1,280.00</td>
+                                        <td class="px-4 py-4">现金</td>
+                                        <td class="px-4 py-4">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-success/10 text-success">已完成</span>
+                                        </td>
+                                        <td class="px-4 py-4">张三</td>
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center justify-center space-x-2">
+                                                <button class="text-primary hover:text-primary/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-print"></i>
+                                                </button>
+                                                <button class="text-gray-500 hover:text-gray-700" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-danger hover:text-danger/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-trash-o"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition-all-300 cursor-pointer" onclick="viewOrder('2024-10-03-000011')">
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" class="mr-2 rounded border-gray-300 text-primary focus:ring-primary">
+                                                <span class="font-medium">2024-10-03-000011</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <div class="font-medium">张小红</div>
+                                            <div class="text-sm text-gray-400">159****5678</div>
+                                        </td>
+                                        <td class="px-4 py-4">2024-10-03</td>
+                                        <td class="px-4 py-4 text-right font-medium">¥ 960.00</td>
+                                        <td class="px-4 py-4">汇款</td>
+                                        <td class="px-4 py-4">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-warning/10 text-warning">待配送</span>
+                                        </td>
+                                        <td class="px-4 py-4">李四</td>
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center justify-center space-x-2">
+                                                <button class="text-primary hover:text-primary/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-print"></i>
+                                                </button>
+                                                <button class="text-gray-500 hover:text-gray-700" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-danger hover:text-danger/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-trash-o"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition-all-300 cursor-pointer" onclick="viewOrder('2024-10-03-000010')">
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" class="mr-2 rounded border-gray-300 text-primary focus:ring-primary">
+                                                <span class="font-medium">2024-10-03-000010</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <div class="font-medium">王大力</div>
+                                            <div class="text-sm text-gray-400">137****9012</div>
+                                        </td>
+                                        <td class="px-4 py-4">2024-10-02</td>
+                                        <td class="px-4 py-4 text-right font-medium">¥ 2,450.00</td>
+                                        <td class="px-4 py-4">信用卡</td>
+                                        <td class="px-4 py-4">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary">已付款</span>
+                                        </td>
+                                        <td class="px-4 py-4">张三</td>
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center justify-center space-x-2">
+                                                <button class="text-primary hover:text-primary/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-print"></i>
+                                                </button>
+                                                <button class="text-gray-500 hover:text-gray-700" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-danger hover:text-danger/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-trash-o"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 hover:bg-gray-50 transition-all-300 cursor-pointer" onclick="viewOrder('2024-10-03-000009')">
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" class="mr-2 rounded border-gray-300 text-primary focus:ring-primary">
+                                                <span class="font-medium">2024-10-03-000009</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <div class="font-medium">赵丽</div>
+                                            <div class="text-sm text-gray-400">189****3456</div>
+                                        </td>
+                                        <td class="px-4 py-4">2024-10-02</td>
+                                        <td class="px-4 py-4 text-right font-medium">¥ 780.00</td>
+                                        <td class="px-4 py-4">虾皮</td>
+                                        <td class="px-4 py-4">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-info/10 text-info">待付款</span>
+                                        </td>
+                                        <td class="px-4 py-4">王五</td>
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center justify-center space-x-2">
+                                                <button class="text-primary hover:text-primary/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-print"></i>
+                                                </button>
+                                                <button class="text-gray-500 hover:text-gray-700" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-danger hover:text-danger/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-trash-o"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 transition-all-300 cursor-pointer" onclick="viewOrder('2024-10-03-000008')">
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" class="mr-2 rounded border-gray-300 text-primary focus:ring-primary">
+                                                <span class="font-medium">2024-10-03-000008</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <div class="font-medium">刘军</div>
+                                            <div class="text-sm text-gray-400">135****7890</div>
+                                        </td>
+                                        <td class="px-4 py-4">2024-10-01</td>
+                                        <td class="px-4 py-4 text-right font-medium">¥ 1,650.00</td>
+                                        <td class="px-4 py-4">现金</td>
+                                        <td class="px-4 py-4">
+                                            <span class="px-2 py-1 text-xs rounded-full bg-success/10 text-success">已完成</span>
+                                        </td>
+                                        <td class="px-4 py-4">李四</td>
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center justify-center space-x-2">
+                                                <button class="text-primary hover:text-primary/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-print"></i>
+                                                </button>
+                                                <button class="text-gray-500 hover:text-gray-700" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-edit"></i>
+                                                </button>
+                                                <button class="text-danger hover:text-danger/80" onclick="event.stopPropagation();">
+                                                    <i class="fa fa-trash-o"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- 分页 -->
+                        <div class="px-4 py-3 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                            <div class="text-sm text-gray-400">
+                                显示 1 至 5 条，共 243 条
+                            </div>
+                            <div class="flex items-center space-x-1">
+                                <button class="px-3 py-1 rounded border border-gray-200 text-gray-400 hover:border-primary hover:text-primary disabled:opacity-50" disabled>
+                                    <i class="fa fa-angle-left"></i>
+                                </button>
+                                <button class="px-3 py-1 rounded border border-primary bg-primary text-white">1</button>
+                                <button class="px-3 py-1 rounded border border-gray-200 hover:border-primary hover:text-primary">2</button>
+                                <button class="px-3 py-1 rounded border border-gray-200 hover:border-primary hover:text-primary">3</button>
+                                <button class="px-3 py-1 rounded border border-gray-200 hover:border-primary hover:text-primary">4</button>
+                                <button class="px-3 py-1 rounded border border-gray-200 hover:border-primary hover:text-primary">5</button>
+                                <button class="px-3 py-1 rounded border border-gray-200 hover:border-primary hover:text-primary">
+                                    <i class="fa fa-angle-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 订单详情页面 -->
+                <div id="order-detail-page" class="space-y-6 hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-600">订单详情</h1>
+                            <p class="text-gray-400 mt-1">订单编号: <span id="detail-order-id">2024-10-03-000012</span></p>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button class="border border-gray-200 hover:border-primary text-gray-500 hover:text-primary font-medium py-2 px-4 rounded-md transition-all-300 flex items-center">
+                                <i class="fa fa-download mr-2"></i>
+                                导出 PDF
+                            </button>
+                            <button class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-4 rounded-md transition-all-300 flex items-center">
+                                <i class="fa fa-print mr-2"></i>
+                                打印订单
+                            </button>
+                            <button class="border border-gray-200 hover:border-primary text-gray-500 hover:text-primary font-medium py-2 px-4 rounded-md transition-all-300 flex items-center">
+                                <i class="fa fa-arrow-left mr-2"></i>
+                                返回列表
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 订单概览卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <div class="text-sm text-gray-400 mb-1">客户信息</div>
+                            <div class="font-medium text-lg mb-2">李小明</div>
+                            <div class="flex items-center text-sm text-gray-500 mb-1">
+                                <i class="fa fa-phone mr-2 w-4 text-center"></i>
+                                138****1234
+                            </div>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <i class="fa fa-map-marker mr-2 w-4 text-center"></i>
+                                北京市朝阳区建国路88号
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <div class="text-sm text-gray-400 mb-1">订单信息</div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <div class="text-sm text-gray-400">开单日期</div>
+                                    <div class="font-medium">2024-10-03</div>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">送货日期</div>
+                                    <div class="font-medium">2024-10-05</div>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">付款方式</div>
+                                    <div class="font-medium">现金</div>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">订单状态</div>
+                                    <div class="font-medium text-success">已完成</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-card p-6">
+                            <div class="text-sm text-gray-400 mb-1">金额信息</div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-500">商品总额:</span>
+                                <span>¥ 1,280.00</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-500">运杂费:</span>
+                                <span>¥ 50.00</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-500">优惠折扣:</span>
+                                <span class="text-danger">-¥ 80.00</span>
+                            </div>
+                            <div class="border-t border-gray-100 pt-3 mt-3 flex justify-between items-center">
+                                <span class="font-medium">订单总计:</span>
+                                <span class="font-bold text-lg text-primary">¥ 1,250.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 订单操作日志 -->
+                <div class="bg-white rounded-lg shadow-card">
+                    <div class="p-6 border-b border-gray-100">
+                        <h3 class="font-medium">订单操作日志</h3>
+                    </div>
+                    <div class="divide-y divide-gray-100">
+                        <div class="p-4 hover:bg-gray-50 transition-all-300">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">订单完成</span>
+                                <span class="text-sm text-gray-400">2024-10-03 14:30:25</span>
+                            </div>
+                            <p class="text-sm text-gray-500">订单已完成配送，交易成功</p>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 transition-all-300">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">开始配送</span>
+                                <span class="text-sm text-gray-400">2024-10-03 10:15:48</span>
+                            </div>
+                            <p class="text-sm text-gray-500">订单已发货，正在配送中</p>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 transition-all-300">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">支付完成</span>
+                                <span class="text-sm text-gray-400">2024-10-03 09:23:10</span>
+                            </div>
+                            <p class="text-sm text-gray-500">客户已完成支付，金额：¥ 1,250.00</p>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 transition-all-300">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium">订单创建</span>
+                                <span class="text-sm text-gray-400">2024-10-03 08:56:37</span>
+                            </div>
+                            <p class="text-sm text-gray-500">订单由张三创建</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // 页面切换功能
+        function switchPage(pageId) {
+            // 隐藏所有页面
+            document.getElementById('dashboard-page').classList.add('hidden');
+            document.getElementById('create-order-page').classList.add('hidden');
+            document.getElementById('order-list-page').classList.add('hidden');
+            document.getElementById('order-detail-page').classList.add('hidden');
+            
+            // 显示选中的页面
+            document.getElementById(`${pageId}-page`).classList.remove('hidden');
+            
+            // 更新导航高亮
+            const navLinks = document.querySelectorAll('aside nav a');
+            navLinks.forEach(link => {
+                link.classList.remove('text-primary', 'bg-primary/5', 'border-r-4', 'border-primary');
+                link.classList.add('text-gray-500', 'hover:bg-gray-100');
+            });
+            
+            // 高亮当前导航项
+            const activeLink = document.querySelector(`aside nav a[onclick*="${pageId}"]`);
+            if (activeLink) {
+                activeLink.classList.remove('text-gray-500', 'hover:bg-gray-100');
+                activeLink.classList.add('text-primary', 'bg-primary/5', 'border-r-4', 'border-primary');
+            }
+        }
+        
+        // 显示主页面（登录后）
+        function showMainPage() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('app-container').classList.remove('hidden');
+            // 初始化日期时间
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+        }
+        
+        // 返回登录页面
+        function logout() {
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+        }
+        
+        // 查看订单详情
+        function viewOrder(orderId) {
+            document.getElementById('detail-order-id').textContent = orderId;
+            switchPage('order-detail');
+        }
+        
+        // 更新日期和时间
+        function updateDateTime() {
+            const now = new Date();
+            
+            // 格式化日期
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            document.getElementById('current-date').textContent = `${year}年${month}月${day}日`;
+            
+            // 格式化时间
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('current-time').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        
+        // 侧边栏折叠功能
+        document.getElementById('collapse-sidebar').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('w-64');
+            sidebar.classList.toggle('w-20');
+            
+            // 隐藏或显示文字
+            const textElements = sidebar.querySelectorAll('span');
+            const headers = sidebar.querySelectorAll('h2');
+            const userInfo = sidebar.querySelectorAll('.ml-3');
+            
+            textElements.forEach(el => el.classList.toggle('hidden'));
+            headers.forEach(el => el.classList.toggle('hidden'));
+            userInfo.forEach(el => el.classList.toggle('hidden'));
+            
+            // 切换图标
+            const icon = this.querySelector('i');
+            if (icon.classList.contains('fa-angle-double-left')) {
+                icon.classList.remove('fa-angle-double-left');
+                icon.classList.add('fa-angle-double-right');
+            } else {
+                icon.classList.remove('fa-angle-double-right');
+                icon.classList.add('fa-angle-double-left');
+            }
+        });
+        
+        // 移动端侧边栏切换
+        document.getElementById('toggle-sidebar').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 登录表单提交
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                showMainPage();
+            });
+        });
+    </script>
+</body>
+</html></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 商品明细 -->
+                    <div class="bg-white rounded-lg shadow-card">
+                        <div class="p-6 border-b border-gray-100">
+                            <h3 class="font-medium">商品明细</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[800px]">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="px-6 py-3 text-left text-sm font-medium text-gray-500">商品编号</th>
+                                        <th class="px-6 py-3 text-left text-sm font-medium text-gray-500">商品名称</th>
+                                        <th class="px-6 py-3 text-center text-sm font-medium text-gray-500">数量</th>
+                                        <th class="px-6 py-3 text-right text-sm font-medium text-gray-500">单价</th>
+                                        <th class="px-6 py-3 text-right text-sm font-medium text-gray-500">金额</th>
+                                        <th class="px-6 py-3 text-left text-sm font-medium text-gray-500">备注</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="px-6 py-4">PRD-001</td>
+                                        <td class="px-6 py-4">高级办公椅</td>
+                                        <td class="px-6 py-4 text-center">1</td>
+                                        <td class="px-6 py-4 text-right">¥ 899.00</td>
+                                        <td class="px-6 py-4 text-right font-medium">¥ 899.00</td>
+                                        <td class="px-6 py-4"></td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="px-6 py-4">PRD-002</td>
+                                        <td class="px-6 py-4">电脑桌</td>
+                                        <td class="px-6 py-4 text-center">1</td>
+                                        <td class="px-6 py-4 text-right">¥ 381.00</td>
+                                        <td class="px-6 py-4 text-right font-medium">¥ 381.00</td>
+                                        <td class="px-6 py-4">黑色</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="p-6 border-t border-gray-100">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-500">商品总额:</span>
+                                <span>¥ 1,280.00</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-500">运杂费:</span>
+                                <span>¥ 50.00</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-500">楼层费:</span>
+                                <span>¥ 0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-500">折扣:</span>
+                                <span class="text-danger">-¥ 80.00</span>
+                            </div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-gray-500">加价:</span>
+                                <span>¥ 0.00</span>
+                            </div>
+                            <div class="border-t border-gray-100 pt-3 mt-3 flex justify-between items-center">
+                                <span class="font-medium">订单总计:</span>
+                                <span class="font-bold text-lg text-primary">¥ 1,250.00
